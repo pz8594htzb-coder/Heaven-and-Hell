@@ -1,0 +1,16 @@
+name: build
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          $DEVKITARM/bin/arm-none-eabi-gcc -mthumb -mthumb-interwork -O2 -specs=gba.specs main.c -o spiel.elf
+          $DEVKITARM/bin/arm-none-eabi-objcopy -O binary spiel.elf spiel.gba
+          $DEVKITPRO/tools/bin/gbafix spiel.gba
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spiel
+          path: spiel.gba
